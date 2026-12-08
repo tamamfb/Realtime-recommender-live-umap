@@ -13,20 +13,6 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete system design, latency
 
 ---
 
-## Demo
-
-<!-- Paste your GitHub-hosted video URL below (drag & drop full-tour.mp4 into a GitHub Issue or README editor to generate a https://github.com/user-attachments/assets/... link, or link an unlisted/public YouTube demo) -->
-> **4-Minute Full Walkthrough (`1920x1080 @ 60 FPS`):** *Upload `full-tour.mp4` via GitHub Issue/README drag-and-drop and paste the generated `https://github.com/user-attachments/assets/...` URL right here to render the embedded player.*
-
-### Interactive Product Tour (VectorPulse UI)
-
-1. **Cold-Start 1M WebGL2 Map (`Music 1M`):** Launch directly into **1,000,000 Spotify tracks** rendered smoothly at 60 FPS from a compact `8.58 MB` binary vertex buffer (`umap_points.bin`), complete with hover metadata inspection and topic cluster filters.
-2. **Real-Time User Vector & Trajectory (`Like` / `Skip`):** Click **Like** or **Skip** on tracks in the feed or directly on map points — `user_tower.onnx` (`0.16 ms` P50) and `umap_projector.onnx` (`0.04 ms` P50) move the live user vector beacon across the 2D UMAP space, leaving a trajectory path while the Top-200 ANN halo and Top-20 feed adapt in **`~2–3 ms` server latency**.
-3. **Bandit Exploration & Engine Controls:** Drag the **`Familiar ↔ Surprise me (α)`** slider to surface novel out-of-cluster discoveries (`EXPLORE` badges), toggle **LinUCB** vs. **Thompson Sampling** or **FAISS** vs. **Qdrant** inside Engine Settings, and inspect per-stage timings in the **Engine Telemetry** popover.
-4. **Hot-Swappable Multi-Domain Switching:** Switch domains in the top pill bar to **`arXiv 100K`** or **`Movies 50K`** to watch the exact same serving engine adapt across research papers and cinema without code changes.
-
----
-
 ## System Architecture
 
 ```mermaid
