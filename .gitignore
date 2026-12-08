@@ -1,0 +1,36 @@
+# Python & Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Heavy Generated Artifacts & Raw Datasets
+artifacts/domains/*/*.f32
+artifacts/domains/*/*.index
+artifacts/domains/*/*.bin
+artifacts/domains/*/*.sqlite
+artifacts/domains/*/*.parquet
+artifacts/domains/*/*.onnx
+data/raw/
+data/processed/
+
+# Keep directory placeholders and benchmark plots/reports
+!artifacts/**/.gitkeep
+!artifacts/benchmarks/*.png
+!artifacts/benchmarks/*.svg
+!artifacts/benchmarks/*.json

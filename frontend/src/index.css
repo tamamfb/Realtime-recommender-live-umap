@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #FFFBF0;
+  --ink: #141414;
+  --soft: #4A4A4A;
+  --muted: #7A7468;
+  --accent: #E8402A;
+  --sun: #FFD94A;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .h-display {
+    @apply font-display text-ink;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .ink-card {
+    @apply bg-white border-[2.5px] border-ink rounded-[20px] shadow-hard;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white font-semibold whitespace-nowrap;
+  }
+
+  .label-chip {
+    @apply inline-flex items-center gap-2 rounded-full border-2 border-ink px-3 py-1 text-xs font-bold whitespace-nowrap;
+    transform: rotate(-2deg);
+  }
+  .label-chip::before {
+    content: "";
+    @apply block w-2 h-2 rounded-full bg-ink;
+  }
+
+  .btn-pill {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-ink font-bold whitespace-nowrap select-none;
+    transition: transform 0.16s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.16s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .btn-pill:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .btn-pill:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
+/* Neo-brutalist range slider */
+input[type="range"].ink-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 9999px;
+  background: #FFFBF0;
+  border: 2px solid #141414;
+  cursor: pointer;
+}
+
+input[type="range"].ink-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FFD94A;
+  border: 2.5px solid #141414;
+  box-shadow: 2px 2px 0 #141414;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"].ink-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].ink-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FFD94A;
+  border: 2.5px solid #141414;
+  box-shadow: 2px 2px 0 #141414;
+}
+
+/* Warm paper scrollbar matching portfolio */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}

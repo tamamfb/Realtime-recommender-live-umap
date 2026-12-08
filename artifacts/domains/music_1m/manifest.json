@@ -1,0 +1,82 @@
+{
+  "domain_id": "music_1m",
+  "display_name": "Music (1M Spotify Tracks)",
+  "description": "1M real Spotify tracks & user playlist sessions from Spotify Million Playlist Dataset (MPD) with 8-d co-occurrence/audio metadata features.",
+  "num_items": 1000000,
+  "embedding_dim": 128,
+  "clusters": [
+    {
+      "cluster_id": 0,
+      "name": "Pop",
+      "color_hex": "#FF4D8D",
+      "count": 98556
+    },
+    {
+      "cluster_id": 1,
+      "name": "Hip-Hop & Rap",
+      "color_hex": "#F59E0B",
+      "count": 103694
+    },
+    {
+      "cluster_id": 2,
+      "name": "Rock & Alternative",
+      "color_hex": "#EF4444",
+      "count": 85714
+    },
+    {
+      "cluster_id": 3,
+      "name": "Electronic & EDM",
+      "color_hex": "#06B6D4",
+      "count": 111684
+    },
+    {
+      "cluster_id": 4,
+      "name": "Indie & Lo-Fi",
+      "color_hex": "#A855F7",
+      "count": 176071
+    },
+    {
+      "cluster_id": 5,
+      "name": "R&B & Soul",
+      "color_hex": "#EC4899",
+      "count": 42617
+    },
+    {
+      "cluster_id": 6,
+      "name": "Jazz & Blues",
+      "color_hex": "#3B82F6",
+      "count": 35928
+    },
+    {
+      "cluster_id": 7,
+      "name": "Classical & Soundtrack",
+      "color_hex": "#10B981",
+      "count": 64730
+    },
+    {
+      "cluster_id": 8,
+      "name": "Metal & Punk",
+      "color_hex": "#F97316",
+      "count": 35558
+    },
+    {
+      "cluster_id": 9,
+      "name": "Latin & Reggaeton",
+      "color_hex": "#EAB308",
+      "count": 58335
+    },
+    {
+      "cluster_id": 10,
+      "name": "Country & Folk",
+      "color_hex": "#84CC16",
+      "count": 57449
+    },
+    {
+      "cluster_id": 11,
+      "name": "World & Other",
+      "color_hex": "#94A3B8",
+      "count": 129664
+    }
+  ],
+  "created_at": "2026-12-08T03:57:47.451826+00:00"
+}

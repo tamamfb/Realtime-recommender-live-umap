@@ -1,0 +1,70 @@
+{
+  "domain_id": "arxiv_papers",
+  "display_name": "arXiv ML Papers (100K)",
+  "description": "100K arXiv ML research papers clustered across LLMs, Vision, RL, Diffusion, GNNs, and Theory.",
+  "num_items": 100000,
+  "embedding_dim": 128,
+  "clusters": [
+    {
+      "cluster_id": 0,
+      "name": "LLMs & NLP",
+      "color_hex": "#06B6D4",
+      "count": 11684
+    },
+    {
+      "cluster_id": 1,
+      "name": "Computer Vision",
+      "color_hex": "#3B82F6",
+      "count": 25671
+    },
+    {
+      "cluster_id": 2,
+      "name": "Reinforcement Learning",
+      "color_hex": "#F59E0B",
+      "count": 8563
+    },
+    {
+      "cluster_id": 3,
+      "name": "Generative & Diffusion",
+      "color_hex": "#EC4899",
+      "count": 7554
+    },
+    {
+      "cluster_id": 4,
+      "name": "Graphs & GNNs",
+      "color_hex": "#A855F7",
+      "count": 1530
+    },
+    {
+      "cluster_id": 5,
+      "name": "Robotics & Control",
+      "color_hex": "#84CC16",
+      "count": 3160
+    },
+    {
+      "cluster_id": 6,
+      "name": "Theory & Optimization",
+      "color_hex": "#10B981",
+      "count": 3416
+    },
+    {
+      "cluster_id": 7,
+      "name": "Bio & Medical AI",
+      "color_hex": "#EF4444",
+      "count": 2291
+    },
+    {
+      "cluster_id": 8,
+      "name": "Privacy & Robustness",
+      "color_hex": "#F97316",
+      "count": 4309
+    },
+    {
+      "cluster_id": 9,
+      "name": "Deep Learning General",
+      "color_hex": "#94A3B8",
+      "count": 31822
+    }
+  ],
+  "created_at": "2026-12-08T04:27:49.657046+00:00"
+}

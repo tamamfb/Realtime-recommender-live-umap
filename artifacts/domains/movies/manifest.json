@@ -1,0 +1,70 @@
+{
+  "domain_id": "movies",
+  "display_name": "Movies & Cinema (50K TMDB)",
+  "description": "50K TMDB films with synopsis embeddings, release era, ratings, and genre clusters.",
+  "num_items": 50000,
+  "embedding_dim": 128,
+  "clusters": [
+    {
+      "cluster_id": 0,
+      "name": "Action & Sci-Fi",
+      "color_hex": "#06B6D4",
+      "count": 8256
+    },
+    {
+      "cluster_id": 1,
+      "name": "Drama",
+      "color_hex": "#3B82F6",
+      "count": 5116
+    },
+    {
+      "cluster_id": 2,
+      "name": "Comedy",
+      "color_hex": "#F59E0B",
+      "count": 6361
+    },
+    {
+      "cluster_id": 3,
+      "name": "Thriller & Mystery",
+      "color_hex": "#A855F7",
+      "count": 2526
+    },
+    {
+      "cluster_id": 4,
+      "name": "Horror",
+      "color_hex": "#EF4444",
+      "count": 6704
+    },
+    {
+      "cluster_id": 5,
+      "name": "Romance",
+      "color_hex": "#EC4899",
+      "count": 6295
+    },
+    {
+      "cluster_id": 6,
+      "name": "Animation & Family",
+      "color_hex": "#84CC16",
+      "count": 6536
+    },
+    {
+      "cluster_id": 7,
+      "name": "Documentary",
+      "color_hex": "#10B981",
+      "count": 2905
+    },
+    {
+      "cluster_id": 8,
+      "name": "Crime & Noir",
+      "color_hex": "#F97316",
+      "count": 3634
+    },
+    {
+      "cluster_id": 9,
+      "name": "Fantasy & Adventure",
+      "color_hex": "#EAB308",
+      "count": 1667
+    }
+  ],
+  "created_at": "2026-12-08T04:24:32.409653+00:00"
+}

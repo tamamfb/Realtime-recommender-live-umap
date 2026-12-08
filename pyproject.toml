@@ -1,0 +1,62 @@
+[project]
+name = "realtime-recommender-live-umap"
+version = "0.1.0"
+description = "Multi-domain sub-200ms real-time recommender with Two-Tower retrieval, Qdrant/FAISS ANN, Contextual Bandit re-ranking, and 60 FPS WebGL2 live UMAP explorer."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "redis>=5.2.0",
+    "qdrant-client>=1.12.0",
+    "faiss-cpu>=1.9.0",
+    "onnxruntime>=1.20.0",
+    "numpy>=2.0.0,<2.3",
+    "polars>=1.18.0",
+    "pyarrow>=18.0.0",
+    "prometheus-client>=0.21.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.7.0",
+    "sentence-transformers>=3.3.0",
+    "umap-learn>=0.5.7",
+    "scikit-learn>=1.6.0",
+    "scipy>=1.14.0",
+    "tqdm>=4.67.0",
+    "matplotlib>=3.10.0",
+    "onnx>=1.17.0",
+    "onnxscript>=0.2.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",
+    "ruff>=0.8.0",
+    "locust>=2.32.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" },
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
