@@ -1,8 +1,56 @@
-# Interactive Real-Time Recommender & Live UMAP Vector Explorer
+# VectorPulse — Real-Time Multi-Domain Recommender & Live 2D UMAP Explorer
 
-A domain-agnostic, sub-5ms server-side (**<200ms end-to-end**) adaptive recommendation engine over **1,000,000+ items** powered by **Two-Tower Neural Retrieval (InfoNCE + LogQ)**, **Dual ANN Vector Indexing (Qdrant & FAISS)**, **Online Contextual Bandit Re-ranking (LinUCB / Thompson Sampling)**, and a **60 FPS WebGL2 Live 2D UMAP Explorer**.
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch & ONNX](https://img.shields.io/badge/PyTorch_%2B_ONNX-cu128-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Sub--5ms_Serving-009688?style=flat-square&logo=fastapi&logoColor=white)
+![FAISS & Qdrant](https://img.shields.io/badge/ANN-FAISS_%2F_Qdrant-2563EB?style=flat-square)
+![React 18 + Deck.gl](https://img.shields.io/badge/Frontend-React_18_%2B_Deck.gl_WebGL2-141414?style=flat-square&logo=react&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Full--Stack_Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+A domain-agnostic, **sub-5ms server-side** (**<200ms end-to-end**) adaptive recommendation engine over **1,000,000+ items** without online model retraining — powered by **Two-Tower Neural Retrieval (InfoNCE + LogQ)**, **Dual ANN Vector Indexing (FAISS & Qdrant)**, **Online Contextual Bandit Re-ranking (LinUCB / Thompson Sampling)**, and a **60 FPS WebGL2 Live 2D UMAP Explorer**.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete system design, latency budgets, and multi-domain `DomainPack` specification.
+
+---
+
+## Demo
+
+<!-- Paste your GitHub-hosted video URL below (drag & drop full-tour.mp4 into a GitHub Issue or README editor to generate a https://github.com/user-attachments/assets/... link, or link an unlisted/public YouTube demo) -->
+> **4-Minute Full Walkthrough (`1920x1080 @ 60 FPS`):** *Upload `full-tour.mp4` via GitHub Issue/README drag-and-drop and paste the generated `https://github.com/user-attachments/assets/...` URL right here to render the embedded player.*
+
+### Interactive Product Tour (VectorPulse UI)
+
+1. **Cold-Start 1M WebGL2 Map (`Music 1M`):** Launch directly into **1,000,000 Spotify tracks** rendered smoothly at 60 FPS from a compact `8.58 MB` binary vertex buffer (`umap_points.bin`), complete with hover metadata inspection and topic cluster filters.
+2. **Real-Time User Vector & Trajectory (`Like` / `Skip`):** Click **Like** or **Skip** on tracks in the feed or directly on map points — `user_tower.onnx` (`0.16 ms` P50) and `umap_projector.onnx` (`0.04 ms` P50) move the live user vector beacon across the 2D UMAP space, leaving a trajectory path while the Top-200 ANN halo and Top-20 feed adapt in **`~2–3 ms` server latency**.
+3. **Bandit Exploration & Engine Controls:** Drag the **`Familiar ↔ Surprise me (α)`** slider to surface novel out-of-cluster discoveries (`EXPLORE` badges), toggle **LinUCB** vs. **Thompson Sampling** or **FAISS** vs. **Qdrant** inside Engine Settings, and inspect per-stage timings in the **Engine Telemetry** popover.
+4. **Hot-Swappable Multi-Domain Switching:** Switch domains in the top pill bar to **`arXiv 100K`** or **`Movies 50K`** to watch the exact same serving engine adapt across research papers and cinema without code changes.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    U["User Interaction<br/>(Click / Like / Skip)"] --> API["FastAPI + Redis Session Store<br/>(Seen Set, Trajectory, A_inv & b)"]
+    API --> SM["Sherman-Morrison Bandit Update<br/>(O(d²) Online Context Update)"]
+    SM --> UT["user_tower.onnx<br/>(0.16 ms P50 CPU)"]
+    UT --> UMAP["umap_projector.onnx<br/>(0.04 ms P50 → Live XY)"]
+    UT --> ANN["1M Dual ANN Top-200<br/>FAISS IVF2048,SQ8 / Qdrant gRPC<br/>(1.12 ms P50)"]
+    ANN --> BR["LinUCB / Thompson Re-rank<br/>(Top-200 → Top-20, 0.25 ms P50)"]
+    BR --> HYD["SQLite Metadata Hydration<br/>(0.31 ms P50)"]
+    UMAP --> UI["60 FPS Deck.gl WebGL2 UI<br/>(VectorPulse Feed + Live Map)"]
+    HYD --> UI
+```
+
+---
+
+## Key Features
+
+- **Sub-5ms Real-Time Adaptation Without Retraining:** Every interaction updates the session's `user_tower.onnx` embedding over the trailing interaction window (`<= 20` events) and updates the contextual bandit's inverse covariance matrix in `O(d²)` via Sherman-Morrison (`0.011 ms` P50), keeping total server-side pipeline latency at **`2.08 ms` P50 / `2.75 ms` P99** on 1M items.
+- **60 FPS WebGL2 1M-Point UMAP Explorer:** Streams pre-projected 2D coordinates and cluster IDs as a single binary `umap_points.bin` (`8.58 MB` for 1M items: 16B `"UMAP"` header + `float32[N,2]` + `uint8[N]`) into Deck.gl `ScatterplotLayer` / `PathLayer` GPU buffers, supporting smooth pan/zoom, debounced hover inspection, click-to-interact, topic cluster filtering, and live trajectory rendering.
+- **Online Contextual Bandits (`LinUCB` & `Thompson Sampling`):** Scores Top-200 ANN candidates using a 16-dimensional contextual feature matrix (`build_context_matrix`) balancing ANN similarity, popularity priors, and cluster novelty; users control the exploit-vs-explore trade-off live via the `α` slider.
+- **Dual ANN Retrieval Engine (`FAISS` & `Qdrant`):** Defaults to memory-mapped `FAISS IVF2048,SQ8` (`130.7 MB` for 1M 128-d vectors, `0.9820` Recall@100) with hot-switchable routing (`DualRetrieverRouter`) to **Qdrant** over gRPC using HNSW + INT8 scalar quantization and payload category filtering.
+- **Pluggable Multi-Domain `DomainPack` & Telemetry HUD:** Any catalog compiles into a standardized directory bundle (`manifest.json`, `item_embeddings.f32`, `metadata.sqlite`, `faiss.index`, `umap_points.bin`, `user_tower.onnx`, `umap_projector.onnx`). The UI exposes full per-stage server latency (`user_tower_ms`, `umap_ms`, `ann_ms`, `bandit_ms`, `hydration_ms`, `store_ms`) alongside Prometheus `/api/v1/metrics`.
 
 ---
 
@@ -33,16 +81,16 @@ Evaluated over the complete **1,000,000-track** corpus (`ml/eval/offline_eval.py
 
 ![Offline Retrieval Benchmark](artifacts/benchmarks/offline_ndcg_comparison.png)
 
-### 2. Online Contextual Bandit Exploration (`250` Cold-Start Users $\times$ `80` Steps)
+### 2. Online Contextual Bandit Exploration (`250` Cold-Start Users × `80` Steps)
 
-Simulated sequential interaction benchmark comparing policies (`ml/eval/online_bandit_eval.py`, `Sherman-Morrison` update P50 = `0.011 ms`, P99 = `0.025 ms`):
+Simulated sequential interaction benchmark comparing policies (`ml/eval/online_bandit_eval.py`, Sherman-Morrison update P50 = `0.011 ms`, P99 = `0.025 ms`):
 
 | Policy | Final Cumulative Regret | Mean Online CTR |
 | :--- | :---: | :---: |
-| Greedy ($\alpha = 0.0$) | `7.864` | `0.8075` |
-| $\varepsilon$-Greedy ($\varepsilon = 0.15$) | `7.858` | `0.8133` |
-| **LinUCB ($\alpha = 0.6$)** | **`7.155`** | **`0.8186`** |
-| Thompson Sampling ($\alpha = 0.6$) | `10.186` | `0.7758` |
+| Greedy (`α = 0.0`) | `7.864` | `0.8075` |
+| ε-Greedy (`ε = 0.15`) | `7.858` | `0.8133` |
+| **LinUCB (`α = 0.6`)** | **`7.155`** | **`0.8186`** |
+| Thompson Sampling (`α = 0.6`) | `10.186` | `0.7758` |
 
 ![Online Bandit Regret](artifacts/benchmarks/online_bandit_regret.png)
 
@@ -64,9 +112,55 @@ Measured on 250 Top-200 retrieval queries (`benchmarks/ann_benchmark.py`):
 - `user_tower.onnx` (CPU): `P50 = 0.16 ms` | `P99 = 0.40 ms`
 - `umap_projector.onnx` (CPU): `P50 = 0.04 ms` | `P99 = 0.08 ms`
 - `ann_ms` (1M FAISS Top-200): `P50 = 1.12 ms` | `P99 = 1.32 ms`
-- `bandit_ms` (LinUCB 200 $\to$ 20): `P50 = 0.25 ms` | `P99 = 0.43 ms`
+- `bandit_ms` (LinUCB 200 → 20): `P50 = 0.25 ms` | `P99 = 0.43 ms`
 - `hydration_ms` (SQLite Top-20): `P50 = 0.31 ms` | `P99 = 0.72 ms`
 - **Total Server Pipeline:** **`P50 = 2.08 ms` | `P99 = 2.75 ms`**
+
+---
+
+## API Reference
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Service status, loaded/ready domains, active session store, and retriever health. |
+| `GET` | `/api/v1/domains` | List compiled `DomainPack` catalogs with item counts, clusters, and Qdrant readiness. |
+| `GET` | `/api/v1/domains/{domain}/umap.bin` | Stream compact binary UMAP buffer (`"UMAP"` 16B header + `float32[N,2]` + `uint8[N]`). |
+| `POST` | `/api/v1/session/init` | Initialize a session, compute cold-start bandit contexts, and return Top-20 items. |
+| `POST` | `/api/v1/interact` | Apply Sherman-Morrison bandit update, run ONNX User Tower + UMAP + ANN + re-rank. |
+| `POST` | `/api/v1/rerank` | Re-rank or category-filter the current session (`α`, `linucb`/`thompson`, `faiss`/`qdrant`) without logging an event. |
+| `GET` | `/api/v1/item/{domain}/{item_id}` | Hydrate full item metadata and UMAP coordinates for map hover inspection. |
+| `GET` | `/api/v1/metrics` | Prometheus text-format latency histograms and request counters (`RECSYS_STAGE_LATENCY_MS`). |
+
+---
+
+## Project Structure
+
+```text
+02-realtime-recommender-live-umap/
+├── ARCHITECTURE.md            # System design, latency budgets & DomainPack spec
+├── docker-compose.yml         # Redis + Qdrant + FastAPI (:8000) + React/Nginx (:3000)
+├── pyproject.toml             # Python 3.12 dependencies (CUDA 12.8 PyTorch, FAISS, ONNX)
+├── artifacts/
+│   ├── benchmarks/            # Saved evaluation JSON reports & PNG plots
+│   └── domains/               # Compiled DomainPack bundles (ignored binaries, manifest tracked)
+├── backend/
+│   ├── Dockerfile
+│   ├── app/
+│   │   ├── api/               # FastAPI v1 routes & Pydantic schemas
+│   │   ├── core/              # ONNX engine, FAISS/Qdrant dual router, LinUCB/Thompson bandit, metrics
+│   │   └── store/             # DomainRegistry (SQLite + mmap) & Redis/in-memory session store
+│   └── tests/                 # API, ML pipeline, and health check unit/integration tests
+├── ml/
+│   ├── adapters/              # Dataset adapters (music_1m, arxiv_papers, movies)
+│   ├── eval/                  # Offline full-catalog eval & online bandit regret simulations
+│   ├── indexing/              # FAISS & Qdrant index builders
+│   ├── models/                # Text encoding, Two-Tower (InfoNCE + LogQ), Parametric UMAP
+│   └── run_pipeline.py        # End-to-end DomainPack compiler CLI
+├── benchmarks/
+│   ├── ann_benchmark.py       # 1M-vector FAISS FlatIP / IVF-SQ8 / IVF-PQ32 / HNSW32 sweep
+│   └── locustfile.py          # HTTP load test profile
+└── frontend/                  # VectorPulse WebGL2 UI (React 18 + TypeScript + Deck.gl + Tailwind)
+```
 
 ---
 
@@ -80,7 +174,15 @@ Measured on 250 Top-200 retrieval queries (`benchmarks/ann_benchmark.py`):
 
 ---
 
-## Quickstart
+## Quickstart & Reproduction
+
+> [!IMPORTANT]
+> Heavy compiled binary artifacts (`*.f32`, `*.index`, `*.bin`, `*.sqlite`, `*.onnx`) and raw datasets are excluded via `.gitignore`. Before launching the server on a fresh clone, compile at least one `DomainPack` (starting with `movies` 50K is fastest):
+>
+> ```bash
+> uv sync --extra ml --extra dev
+> uv run python -m ml.run_pipeline --domain movies --stage all
+> ```
 
 ### Option A: One-Command Full-Stack Docker Compose
 
@@ -89,7 +191,8 @@ Measured on 250 Top-200 retrieval queries (`benchmarks/ann_benchmark.py`):
 docker compose up --build -d
 ```
 
-Open **`http://localhost:3000`** once all containers report healthy. *(Optional: populate Qdrant collections with `uv run python -m ml.run_pipeline --domain music_1m --stage qdrant`.)*
+Open **`http://localhost:3000`** once all containers report healthy (API docs at `http://localhost:8000/docs`).  
+*(Optional: populate Qdrant collections after starting containers via `uv run python -m ml.run_pipeline --domain music_1m --stage qdrant`.)*
 
 ### Option B: Local Dev Mode
 
@@ -107,21 +210,12 @@ uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 cd frontend && npm install && npm run dev
 ```
 
----
-
-## 30-Second LinkedIn Demo Script
-
-1. **0:00–0:05:** Open the split-screen WebGL2 app directly on **`Music (1M Spotify Tracks)`** (1,000,000 points rendered smoothly at 60 FPS; HUD shows `1,000,000 items`).
-2. **0:05–0:15:** Click **Like** on 3 tracks from one genre (e.g., *Hip-Hop* or *Electronic*) — show the white **Live User Vector** beacon gliding across the UMAP space, leaving a trajectory path while the Top-200 cyan ANN halo and Top-20 feed shift in **`~2–3 ms` server latency**.
-3. **0:15–0:22:** Drag the **Exploration Slider ($\alpha$)** from `0.0` to `1.4` — watch amber **`EXPLORE`** badges surface novel out-of-cluster discoveries via LinUCB uncertainty bonuses.
-4. **0:22–0:30:** Switch the **Domain Switcher** dropdown to **`arXiv ML Papers (100K)`** and **`Movies & Cinema (50K TMDB)`** to prove the exact same serving engine generalizes across domains.
-
 ### Compiling Additional Domains & Running Benchmarks
 
 ```bash
-# Compile any DomainPack end-to-end (music_1m | movies | arxiv_papers)
-uv run python -m ml.run_pipeline --domain movies --stage all
+# Compile remaining DomainPacks end-to-end (music_1m | arxiv_papers | movies)
 uv run python -m ml.run_pipeline --domain arxiv_papers --stage all
+uv run python -m ml.run_pipeline --domain music_1m --stage all
 
 # Reproduce all benchmarks & PNG charts
 uv run python -m ml.eval.offline_eval
